@@ -1,5 +1,5 @@
 import { useApp } from '@/lib/context';
-import { isDueToday } from '@/lib/store';
+import { isDueToday, activeStreak, localDateKey } from '@/lib/store';
 import { useAnimatedNumber } from '@/hooks/useAnimations';
 import PageTransition, { StaggerContainer, StaggerItem } from '@/components/PageTransition';
 import { StatCard } from '@/components/Card';
@@ -11,7 +11,8 @@ import { Target, Clock, Flame, TrendingUp, CheckCircle2, AlertCircle } from 'luc
 
 export default function Dashboard() {
   const { state } = useApp();
-  const { problems, sessions, streak } = state;
+  const { problems, sessions, lastStudyDate } = state;
+  const streak = activeStreak(lastStudyDate, localDateKey(), state.streak);
 
   const mastered = problems.filter(p => p.status === 'mastered').length;
   const dueToday = problems.filter(p => isDueToday(p.nextReview));

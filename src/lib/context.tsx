@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useCallback, useEffect, type ReactNode } from 'react';
 import type { AppState, Problem, StudySession } from './types';
-import { loadState, saveState, calculateNextReview } from './store';
+import { loadState, saveState, calculateNextReview, localDateKey, nextStreak } from './store';
 
 interface AppContextType {
   state: AppState;
@@ -39,8 +39,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       else if (session.confidenceAfter >= 3) newStatus = 'reviewed';
       else newStatus = 'in_progress';
 
-      const today = new Date().toISOString().split('T')[0];
-      const isNewDay = prev.lastStudyDate !== today;
+      const today = localDateKey();
 
       return {
         ...prev,
@@ -49,11 +48,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
           confidence: session.confidenceAfter,
           status: newStatus,
           lastReviewed: today,
-          nextReview: nextDate.toISOString().split('T')[0],
+          nextReview: localDateKey(nextDate),
           reviews,
         } : p),
         sessions: [...prev.sessions, session],
-        streak: isNewDay ? prev.streak + 1 : prev.streak,
+        streak: nextStreak(prev.lastStudyDate, today, prev.streak),
         lastStudyDate: today,
       };
     });
