@@ -87,8 +87,45 @@ export function calculateNextReview(confidence: number, reviews: number): number
   return Math.round(6 * Math.pow(ef, reviews - 2));
 }
 
+export function localDateKey(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+function dayDiff(fromDate: string, toDate: string): number {
+  const [fy, fm, fd] = fromDate.split('-').map(Number);
+  const [ty, tm, td] = toDate.split('-').map(Number);
+  if ([fy, fm, fd, ty, tm, td].some(Number.isNaN)) return Infinity;
+  const fromUtc = Date.UTC(fy, fm - 1, fd);
+  const toUtc = Date.UTC(ty, tm - 1, td);
+  return Math.round((toUtc - fromUtc) / 86_400_000);
+}
+
+export function nextStreak(
+  lastStudyDate: string | null,
+  today: string,
+  currentStreak: number,
+): number {
+  if (!lastStudyDate) return 1;
+  const diff = dayDiff(lastStudyDate, today);
+  if (diff === 0) return currentStreak;
+  if (diff === 1) return currentStreak + 1;
+  if (diff > 1) return 1;
+  return currentStreak;
+}
+
+export function activeStreak(
+  lastStudyDate: string | null,
+  today: string,
+  currentStreak: number,
+): number {
+  if (!lastStudyDate) return 0;
+  return dayDiff(lastStudyDate, today) > 1 ? 0 : currentStreak;
+}
+
 export function isDueToday(nextReview: string | null): boolean {
   if (!nextReview) return false;
-  const today = new Date().toISOString().split('T')[0];
-  return nextReview <= today;
+  return nextReview <= localDateKey();
 }
